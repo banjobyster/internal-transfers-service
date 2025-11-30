@@ -1,0 +1,54 @@
+services:
+  transfers_db_test:
+    image: postgres:15
+    container_name: transfers_db_test
+    environment:
+      POSTGRES_USER: transfers
+      POSTGRES_PASSWORD: transfers
+      POSTGRES_DB: transfers
+    ports:
+      - "5433:5432" # Use a different host port to avoid conflicts
+    volumes:
+      # Mount migrations to initialize schema, but NO data volume
+      - ./internal/infra/db/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U transfers"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+    restart: unless-stopped
+
+  transfers_app_test:
+    build: .
+    container_name: transfers_app_test
+    depends_on:
+      transfers_db_test:
+        condition: service_healthy
+    environment:
+      DB_HOST: transfers_db_test # Connect to the test DB
+      DB_PORT: 5432
+      DB_USER: transfers
+      DB_PASSWORD: transfers
+      DB_NAME: transfers
+    ports:
+      - "8081:8080" # Use a different host port
+    restart: unless-stopped
+
+  integration_tester:
+    build:
+      context: .
+      dockerfile: integration_tests/Dockerfile
+    container_name: integration_tester
+    depends_on:
+      - transfers_app_test
+    environment:
+      # Pass connection details to the test runner
+      API_URL: http://transfers_app_test:8080
+      DB_HOST: transfers_db_test
+      DB_PORT: 5432
+      DB_USER: transfers
+      DB_PASSWORD: transfers
+      DB_NAME: transfers
+    # This ensures the test runner runs in the same network
+    # so it can resolve 'transfers_app_test' and 'transfers_db_test'
+    network_mode: "service:transfers_app_test"

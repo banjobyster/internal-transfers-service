@@ -1,0 +1,47 @@
+services:
+  transfers_db:
+    image: postgres:15
+    container_name: transfers_db
+    environment:
+      POSTGRES_USER: transfers
+      POSTGRES_PASSWORD: transfers
+      POSTGRES_DB: transfers
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./internal/infra/db/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U transfers"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+    restart: unless-stopped
+
+  transfers_app:
+    build: .
+    container_name: transfers_app
+    depends_on:
+      transfers_db:
+        condition: service_healthy
+    environment:
+      DB_HOST: transfers_db
+      DB_PORT: 5432
+      DB_USER: transfers
+      DB_PASSWORD: transfers
+      DB_NAME: transfers
+    ports:
+      - "8080:8080"
+    command: >
+      sh -c "
+      echo 'Waiting for Postgres to be ready...' &&
+      until pg_isready -h transfers_db -p 5432 -U transfers; do
+        echo 'Postgres not ready yet...'; sleep 2;
+      done &&
+      echo 'Postgres ready. Starting app...' &&
+      ./internal-transfers
+      "
+    restart: unless-stopped
+
+volumes:
+  pgdata:
