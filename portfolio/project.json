@@ -1,0 +1,33 @@
+{
+  "_comment": "Powers this repo's card on banjobyster.github.io. See README.md in this folder. Wrap **words** to accent them.",
+  "schemaVersion": 1,
+
+  "title": "Internal Transfers Service",
+  "tagline": "Concurrent money transfers in Go",
+  "description": "A **Go** HTTP API for financial transfers between internal accounts, built on **Postgres** with a focus on data integrity, concurrency and resilience.",
+  "highlights": [
+    "Race-safe balance updates under concurrent transfers",
+    "Postgres-backed with transactional integrity",
+    "Containerised with Docker Compose"
+  ],
+
+  "category": "Backend",
+  "tags": ["Go", "PostgreSQL", "Docker", "REST"],
+  "status": "complete",
+  "year": 2025,
+  "role": "Solo",
+
+  "demo": "",
+  "repo": null,
+  "video": "",
+  "article": "",
+
+  "cover": "cover.png",
+  "thumbnail": "",
+  "gallery": [],
+
+  "order": 20,
+  "featured": true,
+  "pinned": false,
+  "accent": "rgba(96, 165, 250, 0.9)"
+}
